@@ -2,329 +2,574 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>TheLife — MVP</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>TheLife — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#fff; --muted:#666; --accent:#0a84ff; --card:#f7f7f8;
-    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    --bg:#0b0b0d;
+    --card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.03);
+    --muted: rgba(255,255,255,0.6);
+    --accent: linear-gradient(90deg,#37b6ff,#7b5cff);
+    --accent-solid: #37b6ff;
+    --glass-border: rgba(255,255,255,0.06);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
   }
-  html,body{height:100%; margin:0; background:var(--bg); color:#111}
-  .app{max-width:900px; margin:28px auto; padding:28px; }
-  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  h1{font-weight:600; margin:0; font-size:20px}
-  .muted{color:var(--muted); font-size:13px}
-  .grid{display:grid; gap:14px; grid-template-columns:1fr 320px}
-  .card{background:var(--card); padding:14px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.04)}
-  .summary{display:flex; gap:12px; align-items:center}
-  .badge{background:#fff;padding:10px;border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.04); text-align:center; min-width:110px}
-  .badge h3{margin:0; font-size:16px}
-  .small{font-size:12px; color:var(--muted)}
-  form{display:flex; gap:8px; margin-top:8px}
-  input, button{padding:10px 12px; border-radius:8px; border:1px solid #e6e6e6; font-size:14px}
-  button{background:var(--accent); color:#fff; border:0; cursor:pointer}
-  ul{list-style:none;padding:0;margin:0}
-  li{display:flex;align-items:center;justify-content:space-between;padding:10px 8px;border-radius:8px}
-  .task-left{display:flex;gap:10px;align-items:center}
-  .task-title{font-weight:500}
-  .task-meta{font-size:12px;color:var(--muted)}
-  .tiny-btn{background:transparent;border:0;color:var(--accent);cursor:pointer;font-weight:600}
-  .done{opacity:0.5;text-decoration:line-through}
-  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
-  @media (max-width:820px){ .grid{grid-template-columns:1fr} .badge{min-width:80px} }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#040406 0%, #0b0b0d 100%);color:#fff;-webkit-font-smoothing:antialiased}
+  .app{max-width:420px;margin:8px auto 96px;padding:18px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;gap:10px;align-items:center}
+  .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#111,#222);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+  .logo svg{width:26px;height:26px;opacity:0.95}
+  h1{font-size:18px;margin:0;font-weight:700}
+  .muted{color:var(--muted);font-size:13px}
+  /* Cards */
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--glass-border);backdrop-filter: blur(6px);box-shadow: 0 10px 30px rgba(2,2,6,0.6)}
+  .summary{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .big{font-size:26px;font-weight:700}
+  .small{font-size:12px;color:var(--muted)}
+  .badges{display:flex;gap:10px}
+  .badge{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:10px;min-width:88px;text-align:center;border:1px solid rgba(255,255,255,0.03)}
+  /* Tasks list */
+  .tasks ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .task{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.02)}
+  .task .title{font-weight:600}
+  .task .meta{font-size:12px;color:var(--muted)}
+  button.btn{background:transparent;border:0;color:var(--accent-solid);font-weight:700;padding:8px;border-radius:8px;cursor:pointer}
+  .cta{display:flex;gap:8px;align-items:center}
+  input,select,textarea{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:9px;border-radius:8px;color:#fff;outline:none}
+  input::placeholder{color:#9aa1ad}
+  /* Bottom nav */
+  .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:24px;padding:8px 12px;display:flex;gap:18px;box-shadow:0 14px 40px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.04);z-index:1000}
+  .nav-btn{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;gap:6px;flex-direction:column;transition:transform .18s ease, background .18s}
+  .nav-btn svg{width:22px;height:22px;opacity:0.95}
+  .nav-btn.active{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));transform:translateY(-6px);box-shadow:0 12px 26px rgba(0,0,0,0.6)}
+  .nav-label{font-size:11px;color:var(--muted)}
+  /* Slide modules */
+  .module{position:fixed;left:50%;transform:translateX(-50%) translateY(110%);width:100%;max-width:420px;height:76vh;background:linear-gradient(180deg, rgba(12,12,14,0.98), rgba(8,8,10,0.98));border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -20px 60px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.04);z-index:900;transition:transform .36s cubic-bezier(.2,.9,.3,1)}
+  .module.open{transform:translateX(-50%) translateY(0%)}
+  .module .grab{width:44px;height:6px;border-radius:6px;background:rgba(255,255,255,0.06);margin:0 auto 12px}
+  .module .content{overflow:auto;height:calc(76vh - 40px);padding-bottom:20px}
+  /* small helpers */
+  .row{display:flex;gap:10px;align-items:center}
+  .spacer{flex:1}
+  .pill{background:rgba(255,255,255,0.03);padding:8px;border-radius:999px;border:1px solid rgba(255,255,255,0.02)}
+  /* timer */
+  .timer{font-weight:700;font-size:20px}
+  footer.note{margin-top:14px;text-align:center;color:var(--muted);font-size:12px}
+  /* responsiveness */
+  @media (max-width:420px){ .app{padding:12px;margin-bottom:120px} .bottom-nav{left:50%;transform:translateX(-50%)} .module{max-width:100%} }
 </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" role="application" aria-label="TheLife app demo">
     <header>
-      <div>
-        <h1>TheLife</h1>
-        <div class="muted">Minimal · Confianza · Claridad</div>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- minimal abstract logo -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#37b6ff"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs>
+            <rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.4" />
+            <path d="M7 12h10" />
+          </svg>
+        </div>
+        <div>
+          <h1>TheLife</h1>
+          <div class="muted">Resumen · Día a día · Salud · Dinero · Ejercicio</div>
+        </div>
       </div>
-      <div class="muted">Versión demo · Página</div>
+      <div class="muted">Demo</div>
     </header>
 
-    <div class="grid">
-      <!-- Left: Main -->
-      <div>
-        <section class="card">
-          <div class="summary">
-            <div style="flex:1">
-              <div style="display:flex;gap:8px;align-items:end">
-                <h2 style="margin:0">Resumen</h2>
-                <div class="small">Hoy</div>
-              </div>
-              <div class="muted" id="nextReminder">Siguiente recordatorio: —</div>
-            </div>
-            <div style="display:flex; gap:8px">
-              <div class="badge">
-                <h3 id="streakCount">—</h3>
-                <div class="small">Racha días</div>
-              </div>
-              <div class="badge">
-                <h3 id="tasksDoneToday">—</h3>
-                <div class="small">Tareas hechas</div>
-              </div>
-            </div>
+    <!-- HOME SUMMARY -->
+    <section class="card">
+      <div class="summary">
+        <div>
+          <div class="small">Life Score</div>
+          <div class="big" id="lifeScore">82</div>
+          <div class="small">Tu estado general</div>
+        </div>
+        <div class="badges">
+          <div class="badge">
+            <div class="small">Racha</div>
+            <div id="streak" style="font-weight:700;font-size:18px">—</div>
           </div>
-        </section>
-
-        <section class="card" style="margin-top:12px">
-          <div style="display:flex; justify-content:space-between; align-items:center">
-            <div>
-              <h3 style="margin:0 0 6px 0">Día a Día</h3>
-              <div class="muted">Lista rápida — marca como hecho cuando termines</div>
-            </div>
-            <div class="muted" id="timeNow"></div>
+          <div class="badge">
+            <div class="small">Tareas hoy</div>
+            <div id="doneCount" style="font-weight:700;font-size:18px">0</div>
           </div>
-
-          <form id="addForm" style="margin-top:10px">
-            <input id="taskTitle" placeholder="Nueva tarea (ej. Estudiar 30 min)" required>
-            <input id="taskDue" type="time" style="width:120px">
-            <button type="submit">Agregar</button>
-          </form>
-
-          <ul id="tasksList" style="margin-top:12px"></ul>
-        </section>
-
-        <section class="card" style="margin-top:12px">
-          <h3 style="margin:0 0 8px 0">Temporizador (por tarea)</h3>
-          <div class="muted">Inicia un temporizador para concentrarte.</div>
-          <div style="margin-top:10px" id="timerArea">
-            <div class="muted">Ningún temporizador activo</div>
-          </div>
-        </section>
+        </div>
       </div>
+    </section>
 
-      <!-- Right: Side -->
-      <aside>
-        <div class="card">
-          <h3 style="margin:0 0 8px 0">Hábitos</h3>
-          <div class="muted">Recordatorios: agua, comer, dormir</div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-direction:column">
-            <button id="remWater" class="tiny-btn">Recordarme tomar agua (demo)</button>
-            <button id="remFood" class="tiny-btn">Recordarme comer (demo)</button>
-          </div>
+    <!-- QUICK TASKS -->
+    <section class="card tasks">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700">Hoy</div>
+          <div class="muted">Tareas rápidas</div>
         </div>
-
-        <div class="card" style="margin-top:12px">
-          <h3 style="margin:0 0 8px 0">Mini saldo</h3>
-          <div class="muted">Solo visual</div>
-          <div style="display:flex;gap:10px;margin-top:8px">
-            <div class="badge">
-              <h3 id="miniBalance">$0</h3>
-              <div class="small">Balance</div>
-            </div>
-            <div style="flex:1">
-              <button id="addExpense" class="tiny-btn">+ gasto</button>
-              <button id="addIncome" class="tiny-btn">+ ingreso</button>
-            </div>
-          </div>
+        <div class="row">
+          <button class="btn" id="openDay">Ver Día</button>
         </div>
+      </div>
+      <div style="margin-top:12px">
+        <ul id="homeTasks" style="display:grid;gap:8px;margin:0;padding:0"></ul>
+      </div>
+    </section>
 
-        <div class="card" style="margin-top:12px; text-align:center">
-          <div class="muted">Demo · Página estática</div>
-          <div style="margin-top:8px" class="small">Para producción: usar base de datos / auth</div>
-        </div>
-      </aside>
-    </div>
+    <!-- MINI BALANCE -->
+    <section class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+      <div>
+        <div class="small">Mini saldo</div>
+        <div style="font-weight:700;font-size:18px" id="miniBalance">$0.00</div>
+      </div>
+      <div class="cta">
+        <button class="btn" id="addExpenseBtn">+ gasto</button>
+        <button class="btn" id="addIncomeBtn">+ ingreso</button>
+      </div>
+    </section>
 
-    <footer>Hecho con foco · TheLife demo</footer>
+    <footer class="note">TheLife — interfaz demo. Reemplaza con tu backend para sincronizar.</footer>
   </div>
 
+  <!-- MODULES (slide up panels) -->
+  <!-- 1 HOME (re-used) -->
+  <div id="module-home" class="module" role="dialog" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="content">
+      <div class="card" style="margin-top:0">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="small">Resumen</div>
+            <div style="font-weight:800;font-size:22px" id="mhScore">82</div>
+            <div class="muted">Tu Life Score esta semana</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="pill">Insights</div>
+        </div>
+        <div style="margin-top:12px" id="insightsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 DINERO -->
+  <div id="module-money" class="module" role="dialog" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="content">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="small">Control de dinero</div>
+            <div style="font-weight:800;font-size:20px" id="moneyTotal">$0.00</div>
+            <div class="muted">IA: <span id="moneyIQ">—</span></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="display:flex;gap:8px">
+            <input id="txnDesc" placeholder="Descripción" style="flex:1">
+            <input id="txnAmt" placeholder="monto" style="width:110px">
+            <button class="btn" id="txnAdd">Agregar</button>
+          </div>
+          <div style="margin-top:12px">
+            <ul id="txList" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 EJERCICIO -->
+  <div id="module-ex" class="module" role="dialog" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="content">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Ejercicio</div>
+            <div style="font-weight:800;font-size:20px">Rutina diaria</div>
+          </div>
+          <div class="small">Racha: <strong id="exStreak">0</strong></div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:grid;gap:8px">
+            <div class="task"><div class="title">Saltos</div><div class="spacer"></div><button class="btn startTimer" data-label="Saltos">Iniciar</button></div>
+            <div class="task"><div class="title">Jumping jacks</div><div class="spacer"></div><button class="btn startTimer" data-label="Jumping jacks">Iniciar</button></div>
+            <div class="task"><div class="title">Estiramiento</div><div class="spacer"></div><button class="btn startTimer" data-label="Estiramiento">Iniciar</button></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="small">Temporizador</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+              <div class="timer" id="exerciseTimer">00:00</div>
+              <div class="spacer"></div>
+              <button class="btn" id="pauseEx">Pausar</button>
+              <button class="btn" id="stopEx">Detener</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 DÍA A DÍA (tasks) -->
+  <div id="module-day" class="module" role="dialog" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="content">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Día a Día</div>
+            <div style="font-weight:800;font-size:20px">Tus tareas</div>
+            <div class="muted">Marca como hecho y recibe racha</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;gap:8px">
+            <input id="taskText" placeholder="Nueva tarea (ej. Estudiar 30 min)" style="flex:1">
+            <button class="btn" id="taskAdd">Agregar</button>
+          </div>
+          <div style="margin-top:12px">
+            <ul id="taskList" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 SALUD -->
+  <div id="module-health" class="module" role="dialog" aria-hidden="true">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="content">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="small">Salud</div>
+            <div style="font-weight:800;font-size:20px">Recordatorios</div>
+          </div>
+          <div class="small">Consistencia: <strong id="healthStreak">0</strong></div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="waterBtn" class="btn">Tomé agua</button>
+            <div class="muted" id="lastWater">Última: —</div>
+            <div class="spacer"></div>
+            <button id="remindersToggle" class="btn">Notifs demo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom nav -->
+  <nav class="bottom-nav" role="navigation" aria-label="Navegación principal">
+    <div class="nav-btn active" data-target="module-home" id="nav-home" title="Inicio">
+      <!-- home icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11.5L12 4l9 7.5"/><path d="M9 21V12h6v9"/></svg>
+      <div class="nav-label">Inicio</div>
+    </div>
+
+    <div class="nav-btn" data-target="module-money" id="nav-money" title="Dinero">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 12h8"/></svg>
+      <div class="nav-label">Dinero</div>
+    </div>
+
+    <div class="nav-btn" data-target="module-ex" id="nav-ex" title="Ejercicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 9a2 2 0 0 0-2-2h-3"/><path d="M4 15a2 2 0 0 0 2 2h3"/></svg>
+      <div class="nav-label">Ejercicio</div>
+    </div>
+
+    <div class="nav-btn" data-target="module-day" id="nav-day" title="Día">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/></svg>
+      <div class="nav-label">Día</div>
+    </div>
+
+    <div class="nav-btn" data-target="module-health" id="nav-health" title="Salud">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s8-4.5 8-10A6 6 0 0 0 6 11c0 5.5 6 10 6 10z"/></svg>
+      <div class="nav-label">Salud</div>
+    </div>
+  </nav>
+
 <script>
-/* --- Utilities --- */
-const todayYMD = (d = new Date()) => d.toISOString().slice(0,10);
-const load = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+/* ---------- Data + storage helpers ---------- */
+const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
 
-/* --- Data --- */
+/* state */
 let tasks = load('thelife_tasks', []);
-let completedDates = load('thelife_completedDates', []); // array of 'YYYY-MM-DD'
+let txns = load('thelife_tx', []);
+let completedDates = load('thelife_completedDates', []);
 let miniBalance = load('thelife_balance', 0);
-let timerState = load('thelife_timer', null); // {taskId, start, elapsed}
+let waterLast = load('thelife_lastWater', null);
+let exElapsed = load('thelife_exElapsed', 0);
 
-/* --- DOM --- */
-const tasksList = document.getElementById('tasksList');
-const addForm = document.getElementById('addForm');
-const tTitle = document.getElementById('taskTitle');
-const tDue = document.getElementById('taskDue');
-const streakCountEl = document.getElementById('streakCount');
-const tasksDoneTodayEl = document.getElementById('tasksDoneToday');
-const timerArea = document.getElementById('timerArea');
-const miniBalanceEl = document.getElementById('miniBalance');
-const nextReminderEl = document.getElementById('nextReminder');
-const timeNow = document.getElementById('timeNow');
+/* ---------- UI elements ---------- */
+const modules = document.querySelectorAll('.module');
+const navBtns = document.querySelectorAll('.nav-btn');
 
-function renderTimeNow(){
-  const n = new Date();
-  timeNow.textContent = n.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+function closeAllModules() {
+  modules.forEach(m => { m.classList.remove('open'); m.setAttribute('aria-hidden','true'); });
+  navBtns.forEach(b => b.classList.remove('active'));
 }
-setInterval(renderTimeNow, 60000);
-renderTimeNow();
+function openModule(id, btnEl){
+  closeAllModules();
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.add('open'); el.setAttribute('aria-hidden','false');
+  if(btnEl) btnEl.classList.add('active');
+}
 
-/* --- Task Rendering --- */
+/* bottom nav */
+navBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const target = btn.dataset.target;
+    // if same open -> close
+    const mod = document.getElementById(target);
+    if(mod.classList.contains('open')) { closeAllModules(); document.getElementById('nav-home').classList.add('active'); return; }
+    openModule(target, btn);
+    // quick render
+    renderAll();
+  });
+});
+
+/* open home by default */
+document.getElementById('nav-home').addEventListener('click', ()=> openModule('module-home', document.getElementById('nav-home')));
+
+/* ---------- TASKS (Day) ---------- */
+const taskListEl = document.getElementById('taskList');
+const taskAddBtn = document.getElementById('taskAdd');
+const taskText = document.getElementById('taskText');
+const homeTasksEl = document.getElementById('homeTasks');
+const doneCountEl = document.getElementById('doneCount');
+
 function renderTasks(){
-  tasksList.innerHTML = '';
-  if(tasks.length === 0){
-    tasksList.innerHTML = '<li class="muted">No hay tareas. Agrega algo :)</li>';
-    updateSummary();
-    return;
-  }
-  tasks.sort((a,b)=> (a.due||'') - (b.due||''));
+  taskListEl.innerHTML = '';
+  homeTasksEl.innerHTML = '';
   tasks.forEach(t=>{
     const li = document.createElement('li');
-    li.className = 'task-item';
-    const left = document.createElement('div'); left.className='task-left';
-    const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = !!t.done;
-    chk.onchange = ()=> toggleDone(t.id);
-    const info = document.createElement('div');
-    const title = document.createElement('div'); title.className='task-title'; title.textContent = t.title;
-    if(t.done) title.classList.add('done');
-    const meta = document.createElement('div'); meta.className='task-meta'; meta.textContent = t.due ? `Hora: ${t.due}` : '';
-    info.appendChild(title); info.appendChild(meta);
-    left.appendChild(chk); left.appendChild(info);
+    li.className = 'task';
+    li.innerHTML = `<div><div class="title">${escapeHtml(t.title)}</div><div class="meta">${t.time||''}</div></div><div class="spacer"></div>
+      <button class="btn mark" data-id="${t.id}">${t.done ? '✓' : 'Marcar'}</button>
+      <button class="btn del" data-id="${t.id}">Eliminar</button>`;
+    taskListEl.appendChild(li);
 
-    const actions = document.createElement('div');
-    const timerBtn = document.createElement('button'); timerBtn.className='tiny-btn'; timerBtn.textContent='Temporizador';
-    timerBtn.onclick = ()=> startTimerForTask(t.id);
-    const delBtn = document.createElement('button'); delBtn.className='tiny-btn'; delBtn.textContent='Eliminar';
-    delBtn.onclick = ()=> { if(confirm('Eliminar tarea?')) deleteTask(t.id); }
-    actions.appendChild(timerBtn); actions.appendChild(delBtn);
-
-    li.appendChild(left); li.appendChild(actions);
-    tasksList.appendChild(li);
+    // home short list (max 4)
+    if(!t.done && homeTasksEl.children.length < 4){
+      const h = document.createElement('li');
+      h.className = 'task';
+      h.innerHTML = `<div><div class="title">${escapeHtml(t.title)}</div></div><div class="spacer"></div><button class="btn mark" data-id="${t.id}">Hecho</button>`;
+      homeTasksEl.appendChild(h);
+    }
   });
-  updateSummary();
+  // attach events
+  document.querySelectorAll('.mark').forEach(btn => btn.onclick = e => toggleDone(e.target.dataset.id));
+  document.querySelectorAll('.del').forEach(btn => btn.onclick = e => deleteTask(e.target.dataset.id));
+  doneCountEl.textContent = tasks.filter(t=>t.done).length;
+  save('thelife_tasks', tasks);
 }
-
-/* --- CRUD --- */
-function addTask(title, due){
-  const task = { id: Date.now().toString(), title, due: due || '', done:false, created: new Date().toISOString() };
-  tasks.push(task); save('thelife_tasks', tasks); renderTasks();
-}
-function deleteTask(id){
-  tasks = tasks.filter(t=>t.id!==id); save('thelife_tasks', tasks); renderTasks();
+function addTask(title){
+  if(!title) return;
+  tasks.unshift({id:Date.now().toString(), title, done:false, created: new Date().toISOString()});
+  save('thelife_tasks', tasks);
+  renderAll();
 }
 function toggleDone(id){
   const t = tasks.find(x=>x.id===id); if(!t) return;
   t.done = !t.done;
   if(t.done){
-    // mark today's completion date
-    const d = todayYMD();
-    if(!completedDates.includes(d)) { completedDates.push(d); save('thelife_completedDates', completedDates); }
+    const d = new Date().toISOString().slice(0,10);
+    if(!completedDates.includes(d)){ completedDates.push(d); save('thelife_completedDates', completedDates); }
   }
-  save('thelife_tasks', tasks); renderTasks();
+  save('thelife_tasks', tasks);
+  renderAll();
+}
+function deleteTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  save('thelife_tasks', tasks); renderAll();
+}
+taskAddBtn.onclick = ()=> { addTask(taskText.value.trim()); taskText.value=''; };
+
+/* ---------- MONEY ---------- */
+const moneyTotalEl = document.getElementById('moneyTotal');
+const miniBalanceEl = document.getElementById('miniBalance');
+const txnDesc = document.getElementById('txnDesc');
+const txnAmt = document.getElementById('txnAmt');
+const txnAdd = document.getElementById('txnAdd');
+const txList = document.getElementById('txList');
+const moneyIQ = document.getElementById('moneyIQ');
+
+function renderTxns(){
+  txList.innerHTML = '';
+  txns.forEach(item=>{
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.innerHTML = `<div><div class="title">${escapeHtml(item.desc)}</div><div class="meta">${item.date}</div></div><div class="spacer"></div><div style="font-weight:700">${formatMoney(item.amt)}</div>`;
+    txList.appendChild(li);
+  });
+  calcBalance();
+}
+function addTxn(){
+  const desc = txnDesc.value.trim() || 'Transacción';
+  const amt = parseFloat(txnAmt.value) || 0;
+  txns.unshift({id:Date.now().toString(), desc, amt, date: new Date().toLocaleString()});
+  save('thelife_tx', txns); txnDesc.value=''; txnAmt.value=''; renderAll();
+}
+txnAdd.onclick = addTxn;
+document.getElementById('addExpenseBtn').onclick = ()=> {
+  const val = parseFloat(prompt('Monto gasto (ej 50)'));
+  if(!isNaN(val)) { txns.unshift({id:Date.now().toString(), desc:'Gasto', amt:-Math.abs(val), date: new Date().toLocaleString()}); save('thelife_tx', txns); renderAll(); }
+};
+document.getElementById('addIncomeBtn').onclick = ()=> {
+  const val = parseFloat(prompt('Monto ingreso (ej 50)'));
+  if(!isNaN(val)) { txns.unshift({id:Date.now().toString(), desc:'Ingreso', amt:Math.abs(val), date: new Date().toLocaleString()}); save('thelife_tx', txns); renderAll(); }
+};
+
+function calcBalance(){
+  miniBalance = txns.reduce((s,i)=>s + (parseFloat(i.amt)||0), 0);
+  moneyTotalEl.textContent = formatMoney(miniBalance);
+  miniBalanceEl.textContent = formatMoney(miniBalance);
+  // simple "IA" heuristic
+  const positive = txns.filter(t=>t.amt>0).length;
+  const negative = txns.filter(t=>t.amt<0).length;
+  let score = 50 + Math.round((positive - negative) * 7);
+  if(isNaN(score)) score = 50;
+  score = Math.max(10, Math.min(95, score));
+  moneyIQ.textContent = score + '/100';
+  save('thelife_balance', miniBalance);
 }
 
-/* --- Racha (streak) --- */
+/* ---------- EXERCISE TIMER ---------- */
+let exTimer = null;
+let exStart = null;
+const exDisplay = document.getElementById('exerciseTimer');
+document.querySelectorAll('.startTimer').forEach(b=>{
+  b.onclick = (e)=>{
+    startExerciseTimer();
+  };
+});
+document.getElementById('pauseEx').onclick = pauseExercise;
+document.getElementById('stopEx').onclick = stopExercise;
+
+function startExerciseTimer(){
+  if(exTimer) return;
+  exStart = Date.now(); exTimer = setInterval(()=> {
+    const s = Math.floor((Date.now() - exStart + exElapsed)/1000);
+    exDisplay.textContent = formatMMSS(s);
+  }, 300);
+}
+function pauseExercise(){
+  if(!exTimer) return;
+  clearInterval(exTimer); exTimer = null;
+  exElapsed += (Date.now() - exStart);
+  save('thelife_exElapsed', exElapsed);
+}
+function stopExercise(){
+  if(exTimer) clearInterval(exTimer); exTimer = null;
+  exElapsed = 0; save('thelife_exElapsed', exElapsed);
+  exDisplay.textContent = '00:00';
+}
+
+/* ---------- HEALTH (water) ---------- */
+const waterBtn = document.getElementById('waterBtn');
+const lastWaterEl = document.getElementById('lastWater');
+waterBtn.onclick = ()=> {
+  waterLast = new Date().toISOString();
+  save('thelife_lastWater', waterLast);
+  renderAll();
+};
+
+/* ---------- INSIGHTS + LIFE SCORE ---------- */
+const lifeScoreEl = document.getElementById('lifeScore');
+const mhScoreEl = document.getElementById('mhScore');
+const insightsList = document.getElementById('insightsList');
+
+function computeLifeScore(){
+  // simplistic: combine money, tasks, water, exercise
+  const txScore = Math.max(0, Math.min(100, 50 + (txns.filter(t=>t.amt>0).length - txns.filter(t=>t.amt<0).length)*5));
+  const taskScore = Math.max(0, Math.min(100, 60 + (tasks.filter(t=>t.done).length - tasks.length*0.2)*6));
+  const waterScore = waterLast ? 85 : 60;
+  const exScore = exElapsed > 60000 ? 80 : 60; // if did > 1min
+  const final = Math.round((txScore*0.3 + taskScore*0.3 + waterScore*0.2 + exScore*0.2));
+  return Math.max(10, Math.min(98, final));
+}
+function generateInsights(){
+  const arr = [];
+  if(txns.length === 0) arr.push('Aún no registras transacciones — empieza con pequeños registros.');
+  else {
+    const neg = txns.filter(t=>t.amt<0).length;
+    if(neg > txns.length*0.4) arr.push('Has tenido varios gastos — revisa impulsos esta semana.');
+    else arr.push('Tus gastos están controlados comparado con últimas semanas.');
+  }
+  if(!waterLast) arr.push('No hay registro de agua: prueba beber 250ml ahora.');
+  if(tasks.filter(t=>t.done).length >= 3) arr.push('Buena racha de tareas — sigue así.');
+  if(exElapsed > 600000) arr.push('Actividad física significativa esta semana.');
+  return arr;
+}
+
+/* ---------- RENDER ALL ---------- */
+function renderAll(){
+  renderTasks(); renderTxns();
+  const score = computeLifeScore();
+  lifeScoreEl.textContent = score;
+  mhScoreEl.textContent = score;
+  // insights
+  insightsList.innerHTML = '';
+  generateInsights().forEach(s => {
+    const p = document.createElement('div'); p.className='muted'; p.style.marginTop='8px'; p.textContent = s; insightsList.appendChild(p);
+  });
+  // streak
+  const streak = computeStreak();
+  document.getElementById('streak').textContent = streak + 'd';
+  document.getElementById('exStreak').textContent = streak;
+  document.getElementById('healthStreak').textContent = streak;
+  // last water
+  lastWaterEl.textContent = waterLast ? new Date(waterLast).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '—';
+  // counts
+  doneCountEl.textContent = tasks.filter(t=>t.done).length;
+}
+
+/* ---------- STREAK (consecutive days) ---------- */
 function computeStreak(){
   const set = new Set(completedDates);
-  let cnt = 0;
-  let cur = new Date();
+  let cnt = 0; let cur = new Date();
   while(true){
-    const key = todayYMD(cur);
+    const key = cur.toISOString().slice(0,10);
     if(set.has(key)){ cnt++; cur.setDate(cur.getDate()-1); } else break;
   }
   return cnt;
 }
 
-/* --- Summary --- */
-function updateSummary(){
-  streakCountEl.textContent = computeStreak();
-  const today = todayYMD();
-  const doneToday = tasks.filter(t=>t.done && t.created.slice(0,10) === today).length;
-  tasksDoneTodayEl.textContent = doneToday;
-  miniBalanceEl.textContent = `$${miniBalance}`;
-  // next reminder (simple: next task with due time today)
-  const nowHM = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  const next = tasks.find(t=>t.due && !t.done);
-  nextReminderEl.textContent = next ? `Siguiente: ${next.title} · ${next.due}` : 'Siguiente recordatorio: —';
-}
+/* ---------- small helpers ---------- */
+function formatMoney(n){ return (Math.sign(n) < 0 ? '-$' : '$') + Math.abs(n).toFixed(2); }
+function formatMMSS(s){ const mm = String(Math.floor(s/60)).padStart(2,'0'); const ss = String(s%60).padStart(2,'0'); return mm+':'+ss; }
+function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-/* --- Timer --- */
-let timerInterval = null;
-function renderTimerArea(){
-  if(!timerState){ timerArea.innerHTML = '<div class="muted">Ningún temporizador activo</div>'; return; }
-  const task = tasks.find(t=>t.id===timerState.taskId);
-  const elapsed = timerState.elapsed || 0;
-  const now = timerState.running ? (Date.now() - timerState.start + elapsed) : elapsed;
-  const sec = Math.floor(now/1000);
-  const mm = String(Math.floor(sec/60)).padStart(2,'0');
-  const ss = String(sec % 60).padStart(2,'0');
-  timerArea.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div><strong>${task ? task.title : '—'}</strong><div class="muted small">Temporizador activo</div></div>
-      <div style="text-align:right">
-        <div style="font-size:18px">${mm}:${ss}</div>
-        <div style="margin-top:8px">
-          <button id="pauseBtn" class="tiny-btn">${timerState.running ? 'Pausar' : 'Reanudar'}</button>
-          <button id="stopBtn" class="tiny-btn">Detener</button>
-        </div>
-      </div>
-    </div>
-  `;
-  document.getElementById('pauseBtn').onclick = toggleTimer;
-  document.getElementById('stopBtn').onclick = stopTimer;
-}
-function startTimerForTask(taskId){
-  if(timerState && timerState.running && timerState.taskId === taskId) return;
-  timerState = { taskId, start: Date.now(), running: true, elapsed: (timerState && timerState.taskId===taskId) ? (timerState.elapsed || 0) : 0 };
-  save('thelife_timer', timerState);
-  if(timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(()=>{
-    renderTimerArea();
-    save('thelife_timer', timerState);
-  }, 250);
-  renderTimerArea();
-}
-function toggleTimer(){
-  if(!timerState) return;
-  if(timerState.running){
-    // pause
-    timerState.elapsed = (Date.now() - timerState.start) + (timerState.elapsed || 0);
-    timerState.running = false;
-  } else {
-    timerState.start = Date.now();
-    timerState.running = true;
-  }
-  save('thelife_timer', timerState);
-  renderTimerArea();
-}
-function stopTimer(){
-  if(!timerState) return;
-  // optional: add session record
-  timerState = null; save('thelife_timer', null);
-  if(timerInterval) clearInterval(timerInterval);
-  renderTimerArea();
-}
+/* ---------- initial wiring ---------- */
+renderAll();
 
-/* --- Mini balance handlers --- */
-function addMoney(delta){
-  miniBalance = +(miniBalance + delta).toFixed(2);
-  save('thelife_balance', miniBalance); updateSummary();
-}
+/* quick listeners for open buttons */
+document.getElementById('openDay').onclick = ()=> openModule('module-day', document.getElementById('nav-day'));
 
-/* --- Events --- */
-addForm.onsubmit = (e)=>{
-  e.preventDefault();
-  addTask(tTitle.value.trim(), tDue.value);
-  tTitle.value = ''; tDue.value = '';
-};
-document.getElementById('addExpense').onclick = ()=> {
-  const amt = parseFloat(prompt('Monto gasto (ej -50)')) || 0;
-  addMoney(-Math.abs(amt));
-};
-document.getElementById('addIncome').onclick = ()=> {
-  const amt = parseFloat(prompt('Monto ingreso (ej 50)')) || 0;
-  addMoney(Math.abs(amt));
-};
-document.getElementById('remWater').onclick = ()=> alert('Demo: activa notificaciones en producción');
-document.getElementById('remFood').onclick = ()=> alert('Demo: activa notificaciones en producción');
+/* keyboard escape to close */
+document.addEventListener('keydown', (e)=> {
+  if(e.key === 'Escape'){ closeAllModules(); document.getElementById('nav-home').classList.add('active'); }
+});
 
-/* --- Init --- */
-renderTasks(); renderTimerArea(); updateSummary();
+/* tiny UX: close module on background tap */
+modules.forEach(mod => {
+  mod.addEventListener('click', (ev)=>{
+    if(ev.target === mod) { closeAllModules(); document.getElementById('nav-home').classList.add('active'); }
+  });
+});
+
+/* persist on unload */
+window.addEventListener('beforeunload', ()=> {
+  save('thelife_tasks', tasks);
+  save('thelife_tx', txns);
+  save('thelife_balance', miniBalance);
+  save('thelife_completedDates', completedDates);
+  save('thelife_lastWater', waterLast);
+});
 </script>
 </body>
 </html>
